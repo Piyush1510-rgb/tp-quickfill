@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Teaching Plan (fake data)</title>
+<!--
+  A practice copy of the LMS Teaching Plan form, with MADE-UP students and data.
+  Same field names as the real form, so TP Quick-Fill can be tried safely.
+  Submitting here only shows what would have been sent; nothing goes anywhere.
+-->
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1d2125; }
+  .bar { background: #fff3cd; border-bottom: 1px solid #e0c36a; padding: 10px 14px; font-weight: 600; }
+  .bar button { margin-left: 8px; padding: 6px 12px; font: inherit; border-radius: 6px; border: 0; background: #c1121f; color: #fff; }
+  h2 { margin: 16px 14px 8px; }
+  form { display: grid; gap: 14px; padding: 0 14px 30px; }
+  @media (min-width: 900px) { form { grid-template-columns: 1fr 1.4fr; } }
+  .panel { background: #fff; border: 1px solid #dcdfe3; border-radius: 6px; padding: 14px; }
+  label.lbl { display: block; font-weight: 700; margin: 10px 0 4px; font-size: 13px; }
+  input[type=text], input[type=date], input[type=time], select, textarea { width: 100%; box-sizing: border-box; padding: 7px; border: 1px solid #ced4da; border-radius: 4px; font: inherit; }
+  .radios label { display: inline-block; border: 1px solid #ced4da; border-radius: 4px; padding: 6px 10px; margin: 2px; }
+  .radios input:checked + span { font-weight: 800; color: #0f6cbf; }
+  #topicChecklist label { display: block; padding: 3px 0; }
+  .attn { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px; }
+  .attn-row { display: flex; align-items: center; gap: 6px; border: 1px solid #e3e6ea; border-radius: 4px; padding: 6px; }
+  #result { white-space: pre-wrap; background: #0b0b0d; color: #9be7b8; padding: 12px; border-radius: 6px; font: 12px ui-monospace, Consolas, monospace; display: none; }
+</style>
+</head>
+<body>
+<div class="bar">PRACTICE FORM · fake students · nothing is sent
+  <button id="qf">⚡ TP Quick-Fill</button>
+  <a href="?batch=FR" style="margin-left:8px">FR batch</a> · <a href="?batch=AFM">AFM batch</a></div>
+<h2>Teaching Plan Form</h2>
+<form action="add.php" method="post" id="tpform">
+  <input type="hidden" name="sesskey" value="practice">
+  <input type="hidden" name="courseid" value="999">
+  <input type="hidden" name="groupid" value="1">
+  <div class="panel">
+    <label class="lbl">Batch Name:</label><input type="text" id="batchname" value="FR Andheri WE Dec 26" readonly>
+    <label class="lbl">Select Centre:</label>
+    <select name="centre" required><option value="">Select a Centre</option><option>Ahmedabad</option><option>Andheri</option><option>Borivali</option><option>Thane</option></select>
+    <label class="lbl">Select Module:</label>
+    <select name="module" required><option value="">Select a Module</option><option>AA</option><option>FM</option><option>FR</option><option>LW</option><option>PM</option><option>AFM (Advance Financial Management)</option><option>SBR (Strategic Business Reporting)</option></select>
+    <label class="lbl">Topic Name(s):</label>
+    <div id="topicChecklist"><em>Select a module first</em></div>
+    <label class="lbl">Faculty Name:</label>
+    <select name="facultyid" required><option value="">Select a Faculty</option><option value="1">Faculty One</option><option value="2">Faculty Two</option><option value="3">Faculty Three</option><option value="77">Binoy Thomas</option></select>
+    <label class="lbl">Batch Type:</label>
+    <div class="radios"><label><input type="radio" name="batchtype" value="Weekday" required><span>Weekday</span></label><label><input type="radio" name="batchtype" value="Weekend"><span>Weekend</span></label><label><input type="radio" name="batchtype" value="CollegeWorkshop"><span>College/Workshop</span></label></div>
+    <label class="lbl">Mode of Delivery:</label>
+    <div class="radios"><label><input type="radio" name="deliverymode" value="Classroom" required><span>Classroom</span></label><label><input type="radio" name="deliverymode" value="Online"><span>Online</span></label><label><input type="radio" name="deliverymode" value="DL"><span>DL</span></label><label><input type="radio" name="deliverymode" value="Hybrid"><span>Hybrid</span></label></div>
+    <label class="lbl">Start Date:</label><input type="date" name="startdate" required>
+    <label class="lbl">Start Time:</label><input type="time" name="starttime" required>
+    <label class="lbl">End Time:</label><input type="time" name="endtime" required>
+    <label class="lbl">Notes:</label><textarea name="notes"></textarea>
+    <p><input type="submit" value="Submit"></p>
+    <div id="result"></div>
+  </div>
+  <div class="panel">
+    <h3>Attendance</h3>
+    <ul class="attn" id="attn"></ul>
+  </div>
+</form>
+
+<script>
+  // Which practice batch: ?batch=FR (default) or ?batch=AFM
+  const isAFM = new URLSearchParams(location.search).get('batch') === 'AFM';
+  if (isAFM) {
+    document.getElementById('batchname').value = 'AFM Andheri WE Dec 26';
+    document.querySelector('[name=groupid]').value = '2';
+  }
+  const STUDENTS = isAFM ? 6 : 40;
+  // Made-up students
+  const first = ['Aarav','Diya','Kabir','Meera','Rohan','Sara','Vihaan','Anaya','Ishaan','Kiara','Arjun','Myra','Reyansh','Tara','Dev','Nisha','Yash','Riya','Om','Zara'];
+  const last = ['Test','Sample','Demo','Practice'];
+  const ul = document.getElementById('attn');
+  for (let i = 0; i < STUDENTS; i++) {
+    const id = 9000 + i, name = first[i % first.length] + ' ' + last[Math.floor(i / first.length) % last.length];
+    ul.insertAdjacentHTML('beforeend', `<li class="attn-row" data-studentid="${id}"><div class="attn-modes">
+      <label title="Classroom"><input type="checkbox" class="attn-cb attn-classroom" name="classroom_students[]" value="${id}"></label>
+      <label title="Online"><input type="checkbox" class="attn-cb attn-online" name="online_students[]" value="${id}"></label>
+      </div><div class="attn-name">${name}</div></li>`);
+  }
+  // Topics load after choosing a module (like the real LMS)
+  const TOPICS = {
+    FR: ['Conceptual & Regulatory Framework','Reporting of Assets','Reporting of Revenue & other concepts','Reporting of Financial assets & liabilities','Taxation and Foreign Exchange','Statement of Cash Flows','Published Financial Statements','Consolidation and Group Disposal','Interpretation of FInancial Statements','FR Revision','FR Doubt Solving','FR Mock'],
+    AA: ['Audit Framework','Planning & Risk','Internal Control','Audit Evidence','Review & Reporting'],
+    'AFM (Advance Financial Management)': ['Financial Management & Investment Decisions','Financing & Dividend Policy','Cost of Capital & Valuation Techniques','Risk Management & Derivatives','Strategic Corporate Finance & Reconstruction','AFM Revision','AFM Mock'],
+  };
+  const form = document.getElementById('tpform');
+  form.module.addEventListener('change', () => {
+    const box = document.getElementById('topicChecklist');
+    box.innerHTML = '<em>Loading…</em>';
+    setTimeout(() => {
+      const list = TOPICS[form.module.value] || ['General topic'];
+      box.innerHTML = list.map((t, i) => `<label class="topic-check-item"><input type="checkbox" name="topicname[]" value="${100 + i}"> ${t}</label>`).join('');
+    }, 600);
+  });
+  // Submit only shows what would be sent
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(form), out = {};
+    for (const [k, v] of fd) { if (k.endsWith('[]')) (out[k] = out[k] || []).push(v); else out[k] = v; }
+    out['classroom_students[] count'] = (out['classroom_students[]'] || []).length;
+    out['online_students[] count'] = (out['online_students[]'] || []).length;
+    const r = document.getElementById('result');
+    r.style.display = 'block';
+    r.textContent = 'PRACTICE — this is what would be sent:\n' + JSON.stringify(out, null, 2);
+  });
+  // Same as tapping the bookmark
+  document.getElementById('qf').onclick = () => {
+    const s = document.createElement('script');
+    s.src = '../tp.js?v=' + Date.now();
+    document.body.appendChild(s);
+  };
+</script>
+</body>
+</html>

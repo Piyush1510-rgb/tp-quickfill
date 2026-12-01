@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d">
+<title>⚡ TP Quick-Fill · Install</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0d; color: #ece7dd; font: 16px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: #8d877d; margin: 0 0 20px; }
+  .card { background: #141418; border: 1px solid #26262b; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  h2 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #c9a14a; margin: 0 0 10px; }
+  ol { padding-left: 22px; margin: 0; }
+  li { margin-bottom: 10px; }
+  b { color: #fff; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 15px; font: 800 17px -apple-system, system-ui, sans-serif; font-family: inherit; background: #c9a14a; color: #1a1408; text-align: center; text-decoration: none; }
+  .btn.alt { background: #1f1f24; color: #ece7dd; }
+  .code { width: 100%; font: 12px ui-monospace, Menlo, Consolas, monospace; color: #9be7b8; background: #000; border: 1px solid #26262b; border-radius: 10px; padding: 10px; margin: 10px 0; word-break: break-all; }
+  .drag { display: inline-block; padding: 10px 16px; border-radius: 10px; background: #c1121f; color: #fff; font-weight: 800; text-decoration: none; }
+  .ok { color: #4ade80; font-weight: 700; min-height: 22px; margin-top: 8px; }
+  .muted { color: #8d877d; font-size: 14px; }
+  .desktop-only { display: none; }
+  @media (hover: hover) and (pointer: fine) { .desktop-only { display: block; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⚡ TP Quick-Fill</h1>
+  <p class="sub">Record a lecture on your phone, then fill the LMS Teaching Plan in one tap. It never submits for you, and never needs your password.</p>
+
+  <div class="card">
+    <h2>Step 1 · Copy the bookmark code</h2>
+    <button class="btn" id="copy">Copy bookmark code</button>
+    <div class="ok" id="copied"></div>
+    <textarea class="code" id="code" rows="4" readonly></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Step 2 · Make the bookmark (iPhone Safari)</h2>
+    <ol>
+      <li>Tap <b>Share</b> (square with arrow) → <b>Add Bookmark</b> → <b>Save</b>.<br><span class="muted">This bookmarks this page for now; we change it next.</span></li>
+      <li>Tap the <b>Bookmarks</b> icon (open book) → <b>Edit</b> → tap the bookmark you just made.</li>
+      <li>Change the name to <b>⚡ TP Quick-Fill</b>.</li>
+      <li>Tap the address line, delete everything, and <b>paste</b> the code you copied.</li>
+      <li>Tap <b>Done</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Step 3 · Use it in the LMS</h2>
+    <ol>
+      <li>In Safari, log in to the LMS and open your batch's <b>Teaching Plan</b> page.</li>
+      <li>Tap the address bar, type <b>TP</b>, and tap <b>⚡ TP Quick-Fill</b> in the list.<br><span class="muted">(Or open Bookmarks and tap it.)</span></li>
+      <li><b>▶ Start</b> when the lecture begins → tap names as students arrive → tick topics → <b>■ End</b>.</li>
+      <li><b>Review &amp; fill</b> → <b>Fill the form</b> → check the form → tap the LMS's own <b>Submit</b>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>Try it safely first</h2>
+    <p class="muted">A practice copy of the form with made-up students. Nothing is sent anywhere.</p>
+    <a class="btn alt" href="practice/">Open the practice form</a>
+  </div>
+
+  <div class="card desktop-only">
+    <h2>On a computer</h2>
+    <p class="muted">Drag this button onto your bookmarks bar, then click it on a Teaching Plan page:</p>
+    <a class="drag" id="drag" href="#">⚡ TP Quick-Fill</a>
+  </div>
+
+  <p class="muted">Safety: Quick-Fill only fills the form on the page you're on. It never presses Submit, never reads or stores passwords, and keeps your lecture draft only on this device.</p>
+</div>
+<script>
+  const base = new URL('.', location.href).href;          // where tp.js lives
+  const code = "javascript:(function(){var s=document.createElement('script');s.src='" + base + "tp.js?v='+Date.now();document.body.appendChild(s);})();";
+  document.getElementById('code').value = code;
+  document.getElementById('drag').href = code;
+  document.getElementById('copy').onclick = async () => {
+    const ta = document.getElementById('code');
+    try { await navigator.clipboard.writeText(code); }
+    catch (e) { ta.focus(); ta.select(); ta.setSelectionRange(0, code.length); document.execCommand('copy'); }
+    document.getElementById('copied').textContent = '✓ Copied. Now do Step 2.';
+  };
+</script>
+</body>
+</html>
