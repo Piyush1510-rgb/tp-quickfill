@@ -19,7 +19,7 @@
   // Re-tapping the bookmark just re-opens the panel.
   if (window.__tpqf) { window.__tpqf.open(); return; }
 
-  const VERSION = '1.3';
+  const VERSION = '1.4';
   const form = document.querySelector('form[action$="add.php"]');
   const onTpPage = !!(form && form.querySelector('[name="classroom_students[]"]'));
 
@@ -151,11 +151,23 @@
   function minimize() { wrap.classList.add('hidden'); fab.classList.add('show'); }
   window.__tpqf = { open, version: VERSION };
 
+  // Shortcuts to your batches' Teaching Plan pages (same LMS site you're on).
+  const MY_BATCHES = [
+    { name: 'FR Andheri WE Dec 26', group: 297, course: 4 },
+    { name: 'AFM Andheri WE Dec 26', group: 863, course: 5 }
+  ];
+
   if (!onTpPage) {
-    wrap.innerHTML = `<header><div class="t"><b>⚡ TP Quick-Fill</b><small>Wrong page</small></div><button class="x" id="close">✕</button></header>
-      <main><div class="card"><h3>Open a batch first</h3>
-      <p>This works on a batch's <b>Teaching Plan Form</b> page.</p>
-      <p class="muted">In the LMS: open the course → Teaching Plan → tap your batch (e.g. FR Andheri WE Dec 26), then tap the ⚡ bookmark again.</p></div></main>`;
+    const onLms = /\/(my|course|local|user|grade|calendar)\b|^\/$/.test(location.pathname) && !!document.querySelector('#page, #page-wrapper, .navbar');
+    wrap.innerHTML = `<header><div class="t"><b>⚡ TP Quick-Fill</b><small>${onLms ? 'Choose a batch' : 'Wrong page'}</small></div><button class="x" id="close">✕</button></header>
+      <main>
+      ${onLms ? `<div class="card"><h3>Go to a Teaching Plan</h3>
+        ${MY_BATCHES.map(b => `<a href="${location.origin}/local/teachingplan/view.php?id=${b.group}&courseid=${b.course}"
+          style="display:block;text-decoration:none;text-align:center;margin-bottom:10px;background:#c9a14a;color:#1a1408;border-radius:14px;padding:16px;font:800 17px -apple-system,system-ui,sans-serif">${esc(b.name)}</a>`).join('')}
+        <p class="muted">After the page opens, tap the ⚡ bookmark again.</p></div>` : ''}
+      <div class="card"><h3>How it works</h3>
+      <p>Quick-Fill works on a batch's <b>Teaching Plan Form</b> page in the LMS.</p>
+      <p class="muted">Log in to the LMS, then tap ⚡ on any LMS page to jump to your batch — or open the batch's Teaching Plan page and tap ⚡ there.</p></div></main>`;
     wrap.classList.remove('hidden');
     root.getElementById('close').onclick = () => { host.remove(); delete window.__tpqf; };
     return;
